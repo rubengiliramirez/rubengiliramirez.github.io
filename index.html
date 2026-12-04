@@ -268,20 +268,13 @@
     opacity:1; visibility:visible; transform:none; pointer-events:auto;
     transition:opacity 0.4s ease 0.18s, transform 0.6s var(--ease) 0.16s, visibility 0s;
   }
-  .paged .page-in{ min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:clamp(40px, 10vh, 96px) 0; }
+  .paged .page-in{ min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:clamp(28px, 7vh, 96px) 0; }
   .paged section{ padding-bottom:0; }
   .paged footer{ margin-top:clamp(32px, 7vh, 64px); }
 
   /* Barra de scroll gris y fina, solo visible al pasar el ratón o al hacer scroll. */
-  .paged main > section::-webkit-scrollbar{ width:6px; }
-  .paged main > section::-webkit-scrollbar-track{ background:transparent; }
-  .paged main > section::-webkit-scrollbar-thumb{ background:transparent; border-radius:999px; }
-  .paged main > section:hover::-webkit-scrollbar-thumb, .paged main > section.scrolling::-webkit-scrollbar-thumb{ background:#4a4a4a; }
-  .paged main > section::-webkit-scrollbar-thumb:hover{ background:#6b6b6b; }
-  @supports (scrollbar-color: red blue){
-    .paged main > section{ scrollbar-width:thin; scrollbar-color:transparent transparent; }
-    .paged main > section:hover, .paged main > section.scrolling{ scrollbar-color:#4a4a4a transparent; }
-  }
+  .paged main > section{ scrollbar-width:none; -ms-overflow-style:none; }
+  .paged main > section::-webkit-scrollbar{ display:none; }
 
   /* ---------- Móvil y tablet ---------- */
   @media (max-width:1023px){
@@ -561,7 +554,7 @@
   const sections = [...document.querySelectorAll('main > section')];
   const links = [...document.querySelectorAll('.nav a[data-nav]')];
   const pagedMQ = window.matchMedia('(min-width:1024px) and (min-height:561px)');
-  let paged = false, current = 0, lock = false, edge = { dir:0, since:0 };
+  let paged = false, current = 0, lock = false;
 
   function setNav(id){
     links.forEach(a=>{ if(a.dataset.nav === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
@@ -579,7 +572,7 @@
   function revealPage(sec){
     sec.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
   }
-  function go(i, instant){
+  function go(i, instant, fromBelow){
     i = Math.max(0, Math.min(sections.length - 1, i));
     if(i === current && !instant) return;
     current = i;
@@ -590,63 +583,69 @@
       if('inert' in sec) sec.inert = k !== i;
     });
     const sec = sections[i];
-    sec.scrollTop = 0;
+    // Al volver hacia atrás se entra por el final del apartado.
+    sec.scrollTop = fromBelow ? sec.scrollHeight : 0;
     setNav(sec.id);
     setTimeout(()=>revealPage(sec), instant ? 0 : 120);
     try{ history.replaceState(null, '', '#' + sec.id); }catch(e){}
-    // Al llegar, el apartado está en su borde superior.
-    edge = { dir:-1, since:performance.now() };
-    lock = true; setTimeout(()=>{ lock = false; }, 850);
+    hold(instant ? 0 : 750);
   }
-  const canScroll = (sec, dir) => dir > 0
-    ? sec.scrollTop + sec.clientHeight < sec.scrollHeight - 2
-    : sec.scrollTop > 2;
+  let holdTimer;
+  function hold(ms){ lock = ms > 0; clearTimeout(holdTimer); if(ms > 0) holdTimer = setTimeout(()=>{ lock = false; }, ms); }
+  const room = (sec, dir) => dir > 0
+    ? sec.scrollHeight - sec.clientHeight - sec.scrollTop
+    : sec.scrollTop;
 
+  // Un gesto = un paso: si el apartado tiene más contenido en esa dirección,
+  // se desplaza un tramo; si no, se pasa al apartado siguiente o anterior.
+  function step(dir){
+    if(lock) return;
+    const sec = sections[current];
+    const left = room(sec, dir);
+    if(left > 4){
+      const by = Math.min(left, Math.round(sec.clientHeight * 0.8));
+      sec.scrollTo({ top: sec.scrollTop + dir * by, behavior: reduced ? 'auto' : 'smooth' });
+      hold(450);
+    } else {
+      go(current + dir, false, dir < 0);
+    }
+  }
+
+  // Rueda y touchpad: la inercia de un mismo gesto no cuenta como gesto nuevo.
+  let lastWheel = 0, lastDir = 0, gestureUsed = false;
   function onWheel(e){
     if(!paged || e.ctrlKey) return;
-    const sec = sections[current];
-    const dir = Math.sign(e.deltaY);
-    if(!dir) return;
-    if(canScroll(sec, dir)){
-      edge = { dir:0, since:0 };
-      if(!sec.contains(e.target)){ e.preventDefault(); sec.scrollTop += e.deltaY; }
-      return; // el apartado aún tiene contenido: scroll normal dentro de él
-    }
     e.preventDefault();
+    const dir = Math.sign(e.deltaY);
+    if(!dir || Math.abs(e.deltaY) < 2) return;
     const now = performance.now();
-    // Si se acaba de llegar al final del apartado, la inercia del mismo gesto no salta de golpe.
-    if(sec.scrollHeight > sec.clientHeight + 2){
-      if(edge.dir !== dir){ edge = { dir, since:now }; return; }
-      if(now - edge.since < 350) return;
-    }
-    if(lock || Math.abs(e.deltaY) < 4) return;
-    go(current + dir);
+    const fresh = now - lastWheel > 180 || dir !== lastDir;
+    lastWheel = now; lastDir = dir;
+    if(fresh) gestureUsed = false;
+    if(gestureUsed) return;
+    if(lock) return;
+    gestureUsed = true;
+    step(dir);
   }
   function onKey(e){
     if(!paged || e.altKey || e.ctrlKey || e.metaKey) return;
     if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test((e.target.tagName || ''))) return;
     const down = ['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
     const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
-    const sec = sections[current];
     if(e.key === 'Home'){ e.preventDefault(); go(0); return; }
     if(e.key === 'End'){ e.preventDefault(); go(sections.length - 1); return; }
-    if(down && !canScroll(sec, 1)){ e.preventDefault(); if(!lock) go(current + 1); }
-    else if(up && !canScroll(sec, -1)){ e.preventDefault(); if(!lock) go(current - 1); }
+    if(down){ e.preventDefault(); step(1); }
+    else if(up){ e.preventDefault(); step(-1); }
   }
   let touchY = null;
   function onTouchStart(e){ touchY = e.touches[0].clientY; }
+  function onTouchMove(e){ if(paged) e.preventDefault(); }
   function onTouchEnd(e){
     if(!paged || touchY === null) return;
     const dy = touchY - e.changedTouches[0].clientY; touchY = null;
-    if(Math.abs(dy) < 60 || lock) return;
-    const dir = Math.sign(dy);
-    if(!canScroll(sections[current], dir)) go(current + dir);
+    if(Math.abs(dy) < 50) return;
+    step(Math.sign(dy));
   }
-  // Barra de scroll visible mientras se hace scroll.
-  sections.forEach(sec=>{
-    let t;
-    sec.addEventListener('scroll', ()=>{ sec.classList.add('scrolling'); clearTimeout(t); t = setTimeout(()=>sec.classList.remove('scrolling'), 900); }, { passive:true });
-  });
   links.forEach((a, i)=>a.addEventListener('click', e=>{ if(paged){ e.preventDefault(); go(i); } }));
   document.querySelector('.skip-link').addEventListener('click', e=>{ if(paged){ e.preventDefault(); const h = sections[current].querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus(); } });
 
@@ -670,6 +669,7 @@
     window.addEventListener('wheel', onWheel, { passive:false });
     window.addEventListener('keydown', onKey);
     window.addEventListener('touchstart', onTouchStart, { passive:true });
+    window.addEventListener('touchmove', onTouchMove, { passive:false });
     window.addEventListener('touchend', onTouchEnd, { passive:true });
   }
 
