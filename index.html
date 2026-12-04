@@ -60,7 +60,7 @@
     --soft:#151515;
     --chip:#1d1d1d;
     --ease:cubic-bezier(.22,1,.36,1);
-    --pad:clamp(20px, 6vw, 96px);
+    --pad:clamp(20px, 5vw, 80px);
   }
 
   *{ margin:0; padding:0; box-sizing:border-box; }
@@ -132,8 +132,8 @@
 
   /* ---------- Estructura ---------- */
   .layout{
-    position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 var(--pad);
-    display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:64px;
+    position:relative; z-index:1; max-width:1640px; margin:0 auto; padding:0 var(--pad);
+    display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:clamp(48px, 5vw, 96px);
   }
   /* Columna fija y centrada en vertical; los tamaños se adaptan también a la altura de la pantalla. */
   .side{
@@ -213,8 +213,8 @@
   #about strong{ color:var(--ink); font-weight:600; }
 
   /* ---------- Proyectos ---------- */
-  .projects{ list-style:none; display:grid; gap:16px; }
-  .project{ position:relative; display:grid; grid-template-columns:200px 1fr; gap:26px; padding:24px; margin:0; border-radius:18px; }
+  .projects{ list-style:none; display:grid; gap:8px; }
+  .project{ position:relative; display:grid; grid-template-columns:clamp(180px, 15vw, 260px) 1fr; gap:clamp(20px, 2vw, 32px); padding:clamp(18px, 2.4vh, 24px); margin:0; border-radius:18px; }
   .thumb{
     border:1px solid var(--line); border-radius:6px; overflow:hidden; align-self:start; margin-top:4px;
     background:var(--soft);
@@ -223,7 +223,7 @@
   .project h3{ font-size:19px; font-weight:700; line-height:1.35; color:var(--ink); }
   .project h3 a::after{ content:''; position:absolute; inset:0; border-radius:18px; }
   .project h3 .arrow{ display:inline-block; width:14px; height:14px; margin-left:6px; vertical-align:-1px; transition:transform 0.3s var(--ease); }
-  .project .desc{ margin-top:8px; font-size:15px; line-height:1.7; }
+  .project .desc{ margin-top:8px; font-size:15px; line-height:1.6; }
   .project .meta{ margin-top:10px; font-size:13px; color:var(--muted); }
   .chips{ list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
   .chip{ font-size:12px; font-weight:600; line-height:1; padding:7px 12px; border-radius:999px; background:var(--chip); color:var(--ink); border:1px solid #2a2a2a; }
@@ -273,6 +273,13 @@
     transition:opacity 0.2s ease, transform 0.4s var(--ease), visibility 0s linear 0.4s;
   }
   .paged main > section.before{ transform:translateY(-48px); }
+  /* Si un apartado no cabe, el texto se desvanece antes de tocar el borde superior o inferior. */
+  .paged main > section{ --ft:0px; --fb:0px;
+    -webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%);
+            mask-image:linear-gradient(to bottom, transparent 0, #000 var(--ft), #000 calc(100% - var(--fb)), transparent 100%);
+  }
+  .paged main > section.fade-top{ --ft:clamp(28px, 7vh, 72px); }
+  .paged main > section.fade-bottom{ --fb:clamp(28px, 7vh, 72px); }
   .paged main > section.active{
     opacity:1; visibility:visible; transform:none; pointer-events:auto;
     transition:opacity 0.4s ease 0.18s, transform 0.6s var(--ease) 0.16s, visibility 0s;
@@ -582,6 +589,12 @@
   }, { rootMargin:'-35% 0px -60% 0px' });
 
   // Escritorio: se muestra un apartado cada vez.
+  function edges(sec){
+    sec.classList.toggle('fade-top', sec.scrollTop > 4);
+    sec.classList.toggle('fade-bottom', sec.scrollHeight - sec.clientHeight - sec.scrollTop > 4);
+  }
+  sections.forEach(sec=>sec.addEventListener('scroll', ()=>edges(sec), { passive:true }));
+  window.addEventListener('resize', ()=>sections.forEach(edges));
   function revealPage(sec){
     sec.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
   }
@@ -598,6 +611,7 @@
     const sec = sections[i];
     // Al volver hacia atrás se entra por el final del apartado.
     sec.scrollTop = fromBelow ? sec.scrollHeight : 0;
+    edges(sec);
     setNav(sec.id);
     setTimeout(()=>revealPage(sec), instant ? 0 : 120);
     try{ history.replaceState(null, '', '#' + sec.id); }catch(e){}
