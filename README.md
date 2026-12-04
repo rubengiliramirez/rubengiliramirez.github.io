@@ -1,6 +1,6 @@
 # Portfolio — Rubén Gili Ramírez
 
-Portfolio personal publicado en **[rubengiliramirez.github.io](https://rubengiliramirez.github.io/)**. Diseño oscuro (fondo negro y texto blanco) con la tipografía Syne, animaciones al hacer scroll y versión en español e inglés. Sin frameworks, sin dependencias y sin paso de build.
+Portfolio personal publicado en **[rubengili.com](https://rubengili.com/)**. Diseño oscuro (fondo negro y texto blanco) con la tipografía Syne, animaciones al hacer scroll y versión en español e inglés. Sin frameworks, sin dependencias y sin paso de build.
 
 ## Estructura
 
