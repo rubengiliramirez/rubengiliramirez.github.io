@@ -126,20 +126,19 @@
     position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 var(--pad);
     display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:64px;
   }
+  /* Columna fija y centrada en vertical; los tamaños se adaptan también a la altura de la pantalla. */
   .side{
     position:sticky; top:0; height:100vh; height:100svh;
-    display:flex; flex-direction:column; padding:88px 0 56px;
+    display:flex; flex-direction:column; justify-content:center; padding:clamp(24px, 6vh, 64px) 0;
   }
-  .brand{ display:inline-block; width:112px; margin-bottom:40px; }
-  .brand img{ width:100%; height:auto; }
-  h1.name{ font-size:clamp(40px, 4.8vw, 64px); font-weight:800; line-height:1; letter-spacing:-0.02em; color:var(--ink); }
-  .role{ margin-top:18px; font-size:19px; font-weight:600; color:var(--ink); }
-  .tagline{ margin-top:12px; max-width:38ch; color:var(--muted); }
+  h1.name{ font-size:clamp(34px, min(4.4vw, 7.2vh), 64px); font-weight:800; line-height:1; letter-spacing:-0.02em; color:var(--ink); }
+  .role{ margin-top:clamp(10px, 2vh, 18px); font-size:clamp(16px, 2.2vh, 19px); font-weight:600; color:var(--ink); }
+  .tagline{ margin-top:8px; max-width:38ch; color:var(--muted); font-size:clamp(14px, 2vh, 16px); }
 
-  .nav{ margin-top:56px; }
+  .nav{ margin-top:clamp(20px, 5vh, 48px); }
   .nav ul{ list-style:none; }
   .nav a{
-    display:inline-flex; align-items:center; gap:16px; min-height:40px;
+    display:inline-flex; align-items:center; gap:16px; min-height:clamp(30px, 4.6vh, 40px);
     font-size:12px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted);
     transition:color 0.3s ease;
   }
@@ -147,7 +146,7 @@
   .nav a:hover, .nav a[aria-current="true"]{ color:var(--ink); }
   .nav a:hover .ln, .nav a[aria-current="true"] .ln{ width:64px; }
 
-  .side-foot{ margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .side-foot{ margin-top:clamp(16px, 4vh, 40px); display:flex; align-items:center; gap:28px; flex-wrap:wrap; }
   .social{ list-style:none; display:flex; gap:4px; margin-left:-10px; }
   .social a, .social .pending{
     display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px;
@@ -250,10 +249,14 @@
   footer a{ color:var(--ink); text-decoration:underline; text-decoration-color:#3a3a3a; text-underline-offset:4px; display:inline-flex; min-height:44px; align-items:center; }
   footer a:hover{ text-decoration-color:var(--ink); }
 
+  @media (min-width:1024px) and (max-height:560px){
+    .side{ position:static; height:auto; }
+  }
+
   /* ---------- Móvil y tablet ---------- */
   @media (max-width:1023px){
     .layout{ grid-template-columns:1fr; gap:0; }
-    .side{ position:static; height:auto; padding:64px 0 24px; }
+    .side{ position:static; height:auto; padding:64px 0 24px; justify-content:flex-start; }
     .nav{ display:none; }
     .side-foot{ margin-top:32px; }
     main{ padding-top:32px; }
@@ -285,9 +288,6 @@
 
 <div class="layout">
   <header class="side">
-    <a class="brand rise" style="--d:0ms" href="#about" data-i18n-aria="brand" aria-label="Rubén Gili Ramírez, inicio">
-      <img src="img/logo-white-sm.webp" alt="" width="160" height="46">
-    </a>
     <h1 class="name" id="name">Rubén Gili Ramírez</h1>
     <p class="role rise" style="--d:500ms" data-i18n="role">Estudiante de Desarrollo de Aplicaciones Multiplataforma</p>
     <p class="tagline rise" style="--d:600ms" data-i18n="tagline">Me gusta construir aplicaciones completas y sigo aprendiendo cada día.</p>
