@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Rubén Gili Ramírez — Desarrollador</title>
+<title>Rubén Gili Ramírez</title>
 <meta name="description" content="Portfolio de Rubén Gili Ramírez, estudiante de 2.º de Desarrollo de Aplicaciones Multiplataforma en Zaragoza.">
 <meta name="author" content="Rubén Gili Ramírez">
 <meta name="theme-color" content="#0a0a0a">
@@ -22,17 +22,23 @@
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="preload" href="fonts/syne.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>
   (function(){
     var root = document.documentElement;
     root.classList.remove('no-js'); root.classList.add('js');
+    // Una dirección como /proyectos llega aquí a través de 404.html, que la guarda antes de redirigir.
+    try{
+      var back = sessionStorage.getItem('rgr_path');
+      if(back){ sessionStorage.removeItem('rgr_path'); history.replaceState(null, '', back); }
+    }catch(e){}
     var seen = false;
     try{ seen = sessionStorage.getItem('rgr_intro') === '1'; }catch(e){}
-    if(seen || location.hash.length > 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(seen || location.hash.length > 1 || location.pathname.length > 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches){
       root.classList.add('intro-done');
     }
   })();
@@ -200,7 +206,7 @@
   .js .sec-head.in .rule{ transform:scaleX(1); }
 
   /* Etiquetas que aparecen una a una. */
-  .js .chip{ opacity:0; transform:translateY(10px) scale(0.96); transition:opacity 0.5s var(--ease), transform 0.5s var(--ease), background 0.3s ease, color 0.3s ease; transition-delay:calc(var(--c, 0) * 45ms + 250ms); }
+  .js .chip{ opacity:0; transform:translateY(10px) scale(0.96); transition:opacity 0.5s var(--ease), transform 0.5s var(--ease), background 0.2s ease, color 0.2s ease, border-color 0.2s ease; transition-delay:calc(var(--c, 0) * 45ms + 250ms), calc(var(--c, 0) * 45ms + 250ms), 0s, 0s, 0s; }
   .js .in .chip{ opacity:1; transform:none; }
 
   /* Capturas que se destapan de izquierda a derecha. */
@@ -238,7 +244,7 @@
     .projects .project.in:hover, .projects .project.in:focus-within{ opacity:1; background:var(--soft); transition-delay:0s; }
     .project:hover .thumb img{ filter:none; }
     .project:hover h3 .arrow{ transform:translate(3px, -3px); }
-    .chip:hover{ background:var(--ink); color:var(--bg); transition-delay:0s; }
+    .chip:hover{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
   }
 
   /* ---------- Formación ---------- */
@@ -333,10 +339,10 @@
 
     <nav class="nav rise" style="--d:700ms" data-i18n-aria="nav.aria" aria-label="Secciones">
       <ul>
-        <li><a href="#about" data-nav="about"><span class="ln"></span><span data-i18n="nav.about">Sobre mí</span></a></li>
-        <li><a href="#work" data-nav="work"><span class="ln"></span><span data-i18n="nav.work">Proyectos</span></a></li>
-        <li><a href="#education" data-nav="education"><span class="ln"></span><span data-i18n="nav.education">Formación</span></a></li>
-        <li><a href="#skills" data-nav="skills"><span class="ln"></span><span data-i18n="nav.skills">Tecnologías</span></a></li>
+        <li><a href="/" data-nav="about"><span class="ln"></span><span data-i18n="nav.about">Sobre mí</span></a></li>
+        <li><a href="/proyectos" data-nav="work"><span class="ln"></span><span data-i18n="nav.work">Proyectos</span></a></li>
+        <li><a href="/formacion" data-nav="education"><span class="ln"></span><span data-i18n="nav.education">Formación</span></a></li>
+        <li><a href="/tecnologias" data-nav="skills"><span class="ln"></span><span data-i18n="nav.skills">Tecnologías</span></a></li>
       </ul>
     </nav>
 
@@ -459,7 +465,7 @@
   /* =================== Textos ES / EN =================== */
   const I18N = {
     es: {
-      'meta.title':'Rubén Gili Ramírez — Desarrollador',
+      'meta.title':'Rubén Gili Ramírez',
       'meta.desc':'Portfolio de Rubén Gili Ramírez, estudiante de 2.º de Desarrollo de Aplicaciones Multiplataforma en Zaragoza.',
       'intro.skip':'Saltar intro', 'skip':'Saltar al contenido', 'brand':'Rubén Gili Ramírez, inicio',
       'lang.action':'Cambiar el idioma a inglés', 'nav.aria':'Secciones', 'mail.aria':'Correo electrónico', 'stack':'Tecnologías',
@@ -484,7 +490,7 @@
       'footer.code':'Código de esta web'
     },
     en: {
-      'meta.title':'Rubén Gili Ramírez — Developer',
+      'meta.title':'Rubén Gili Ramírez',
       'meta.desc':'Portfolio of Rubén Gili Ramírez, second-year Multiplatform Application Development student in Zaragoza.',
       'intro.skip':'Skip intro', 'skip':'Skip to content', 'brand':'Rubén Gili Ramírez, home',
       'lang.action':'Switch language to Spanish', 'nav.aria':'Sections', 'mail.aria':'Email', 'stack':'Technologies',
@@ -576,6 +582,20 @@
   const pagedMQ = window.matchMedia('(min-width:1024px) and (min-height:561px)');
   let paged = false, current = 0, lock = false;
 
+  // Las direcciones de cada apartado van en español y sin almohadilla: /proyectos, /formacion...
+  const SLUG = { about:'', work:'proyectos', education:'formacion', skills:'tecnologias' };
+  const OLD_HASH = { '#about':'about', '#work':'work', '#education':'education', '#skills':'skills' };
+  function setPath(id){
+    const path = '/' + (SLUG[id] || '');
+    if(location.protocol === 'file:' || location.pathname === path && !location.hash) return;
+    try{ history.replaceState(null, '', path); }catch(e){}
+  }
+  function startSection(){
+    const slug = location.pathname.replace(/^\/+|\/+$/g, '');
+    let id = Object.keys(SLUG).find(k=>SLUG[k] && SLUG[k] === slug);
+    if(!id && OLD_HASH[location.hash]) id = OLD_HASH[location.hash];
+    return id ? sections.findIndex(sec=>sec.id === id) : -1;
+  }
   function setNav(id){
     links.forEach(a=>{ if(a.dataset.nav === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
@@ -585,7 +605,7 @@
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold:0.15, rootMargin:'0px 0px -6% 0px' });
   const navIO = new IntersectionObserver(entries=>{
-    entries.forEach(e=>{ if(e.isIntersecting && !paged) setNav(e.target.id); });
+    entries.forEach(e=>{ if(e.isIntersecting && !paged){ setNav(e.target.id); if(started) setPath(e.target.id); } });
   }, { rootMargin:'-35% 0px -60% 0px' });
 
   // Escritorio: se muestra un apartado cada vez.
@@ -614,7 +634,7 @@
     edges(sec);
     setNav(sec.id);
     setTimeout(()=>revealPage(sec), instant ? 0 : 120);
-    try{ history.replaceState(null, '', '#' + sec.id); }catch(e){}
+    setPath(sec.id);
     hold(instant ? 0 : 750);
   }
   let holdTimer;
@@ -673,15 +693,20 @@
     if(Math.abs(dy) < 50) return;
     step(Math.sign(dy));
   }
-  links.forEach((a, i)=>a.addEventListener('click', e=>{ if(paged){ e.preventDefault(); go(i); } }));
+  links.forEach((a, i)=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    if(paged){ go(i); return; }
+    sections[i].scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    setPath(sections[i].id);
+  }));
   document.querySelector('.skip-link').addEventListener('click', e=>{ if(paged){ e.preventDefault(); const h = sections[current].querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus(); } });
 
   function enablePaged(){
     paged = true; root.classList.add('paged');
     sections.forEach(sec=>{ io.unobserve(sec); navIO.unobserve(sec); });
     document.querySelectorAll('.reveal').forEach(el=>io.unobserve(el));
-    const fromHash = sections.findIndex(sec=>'#' + sec.id === location.hash);
-    go(fromHash >= 0 ? fromHash : 0, true);
+    const start = startSection();
+    go(start >= 0 ? start : 0, true);
   }
   function disablePaged(){
     paged = false; root.classList.remove('paged');
@@ -691,7 +716,8 @@
   let started = false;
   function startObserving(){
     if(started) return; started = true;
-    if(pagedMQ.matches) enablePaged(); else disablePaged();
+    if(pagedMQ.matches) enablePaged();
+    else { disablePaged(); const st = startSection(); if(st > 0) sections[st].scrollIntoView(); }
     pagedMQ.addEventListener('change', ev=>{ ev.matches ? enablePaged() : disablePaged(); });
     window.addEventListener('wheel', onWheel, { passive:false });
     window.addEventListener('keydown', onKey);
