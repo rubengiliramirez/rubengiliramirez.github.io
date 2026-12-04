@@ -1,6 +1,6 @@
 # Portfolio — Rubén Gili Ramírez
 
-Portfolio personal publicado en **[rubengiliramirez.github.io](https://rubengiliramirez.github.io/)**. Diseño limpio en blanco y negro con la tipografía Syne, transiciones cortas por sección y versión en español e inglés. Sin frameworks, sin dependencias y sin paso de build.
+Portfolio personal publicado en **[rubengiliramirez.github.io](https://rubengiliramirez.github.io/)**. Diseño oscuro (fondo negro y texto blanco) con la tipografía Syne, animaciones al hacer scroll y versión en español e inglés. Sin frameworks, sin dependencias y sin paso de build.
 
 ## Estructura
 
@@ -14,13 +14,13 @@ fonts/            Syne (variable, 400–800), alojada en el propio sitio
 
 **HTML, CSS y JavaScript sin framework.** Es contenido estático de cinco secciones; un framework añadiría peso y un paso de compilación sin aportar nada.
 
-**Diseño en dos columnas.** En escritorio, la columna izquierda (nombre, rol, navegación y enlaces de contacto) queda fija mientras se recorre el contenido. En móvil pasa a una sola columna con los títulos de sección fijos al hacer scroll.
+**Diseño en dos columnas.** En escritorio, la columna izquierda (nombre, rol, navegación e iconos de GitHub, LinkedIn y correo) queda fija mientras se recorre el contenido. En móvil pasa a una sola columna con los títulos de sección fijos al hacer scroll.
 
-**Paleta en blanco y negro.** Colores definidos como variables en `:root`. Las capturas de los proyectos se muestran en escala de grises y recuperan el color al pasar el ratón.
+**Paleta en blanco y negro sobre fondo oscuro.** Colores definidos como variables en `:root`. Las capturas de los proyectos se muestran en escala de grises y recuperan el color al pasar el ratón.
 
-**Intro automática.** El logo se dibuja de izquierda a derecha con una barra de carga y la pantalla sube como un telón (unos 2 s). Se salta con un clic, una tecla, la rueda o el botón «Saltar intro», solo aparece una vez por pestaña (`sessionStorage`) y no aparece si se entra con un enlace a una sección o con «reducir movimiento».
+**Intro automática.** El logo aparece en el centro y sale lanzado hacia la izquierda mientras la pantalla se desliza y la web entra desde la derecha (algo más de 1,5 s). Se salta con un clic, una tecla, la rueda o el botón «Saltar intro», solo aparece una vez por pestaña (`sessionStorage`) y no aparece si se entra con un enlace a una sección o con «reducir movimiento».
 
-**Transición por sección.** Cada sección aparece con un fundido y un desplazamiento de 16 px escalonado (0,6 s) y la línea de su título se dibuja al entrar en pantalla. Lo detecta `IntersectionObserver`, que también marca la sección activa en el menú.
+**Animaciones al hacer scroll.** El nombre aparece letra a letra; los párrafos, palabra a palabra desde una máscara; los proyectos y bloques suben con un fundido; las capturas se destapan de izquierda a derecha; las etiquetas aparecen una a una, y la línea de cada título se dibuja. Todo lo dispara `IntersectionObserver` una sola vez por elemento y solo se animan `transform`, `opacity` y `clip-path`.
 
 **Foco que sigue al ratón.** Un degradado radial muy suave sigue al puntero en escritorio, actualizado con `requestAnimationFrame`. No se activa en pantallas táctiles ni con «reducir movimiento».
 
